@@ -1,0 +1,20 @@
+name: Refresh preview
+on:
+  schedule:
+    - cron: '20 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 catalog.py --refresh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog
+          path: |
+            index.html
+            versions.json

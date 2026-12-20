@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open package directory</title>
+<style>
+body{max-width:1080px;margin:6vh auto;padding:0 5%;font:16px/1.5 system-ui;color:#172e36;background:#f6f7f2}
+h1{font-size:clamp(2rem,5vw,4rem);line-height:1.04;letter-spacing:-.05em;margin:.4em 0}
+a,small{color:#08685d;font-weight:650}input,select,button{padding:.75em;font:inherit;border:1px solid #abc2bd;border-radius:8px;background:white;max-width:100%}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px}
+article{background:white;border:1px solid #dee5dd;padding:20px;border-radius:12px;overflow-wrap:anywhere}
+code{display:block;background:#edf5ef;padding:10px;margin:16px 0}
+</style>
+<small>ENGINEERING / CATALOG</small><h1>Open package directory</h1>
+<p>Filter by task or ecosystem. Select packages to compare installation and usage side by side.</p>
+<input id="query" type="search" placeholder="Search packages or tasks" aria-label="Search">
+<select id="topic" aria-label="Ecosystem"><option value="">All ecosystems</option></select>
+<button id="compare">Compare selected (0)</button>
+<p id="count" aria-live="polite"></p><main></main>
+<script>
+const rows=DATA_HERE;
+const pick=id=>document.getElementById(id);
+const chosen=new Set(), topic=pick('topic'), q=pick('query'), compare=pick('compare');
+let only=false;
+for(const name of [...new Set(rows.flatMap(r=>r.categories))].sort()) topic.add(new Option(name,name));
+function draw(){
+ const main=document.querySelector('main');
+ main.replaceChildren();
+ const visible=rows.filter(r=>only?chosen.has(r):
+ (!topic.value||r.categories.includes(topic.value))&&[r.name,r.usage,...r.categories].join(' ').toLowerCase().includes(q.value.toLowerCase()));
+ pick('count').textContent=visible.length+' packages · Check release compatibility at the linked source.';
+ compare.textContent=only?'Show all':'Compare selected ('+chosen.size+')';
+ compare.disabled=!only&&!chosen.size;
+ for(const r of visible){
+  const card=document.createElement('article');
+  function add(tag,value){const el=document.createElement(tag);el.textContent=value;card.append(el);return el}
+  add('small',r.categories.join(' / '));
+  add('h3',r.name);
+  add('p',r.usage);
+  add('code',r.install);
+  add('a',r.version?r.version+' · '+r.checked.slice(0,10):'Check release ↗').href=r.source;
+  const label=add('label',' Compare ');
+  const box=document.createElement('input');box.type='checkbox';box.checked=chosen.has(r);
+  box.onchange=()=>{box.checked?chosen.add(r):chosen.delete(r);draw()};
+  label.append(box);main.append(card);
+ }
+}
+q.oninput=topic.onchange=()=>{only=false;draw()};
+compare.onclick=()=>{only=!only;draw()};draw();
+</script></html>
